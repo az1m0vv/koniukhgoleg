@@ -14,24 +14,6 @@ async function fetchProducts() {
   return response.json();
 }
 
-// Резервні дані для демонстрації, якщо FakeStore API тимчасово не працює.
-function getLocalProducts() {
-  const products = [
-    ["Fjallraven - Foldsack No. 1 Backpack, Fits 15 Laptops", 109.95, 3.9, "Рюкзак для ноутбука до 15 дюймів."],
-    ["Mens Casual Premium Slim Fit T-Shirts", 22.30, 4.1, "Футболка з короткими рукавами."],
-    ["Mens Cotton Jacket", 55.99, 4.7, "Чоловіча бавовняна куртка."],
-    ["Mens Casual Slim Fit", 15.99, 2.1, "Синій джемпер з довгими рукавами."],
-    ["John Hardy Women's Legends Naga Gold & Silver Dragon Station Chain Bracelet", 695, 4.6, "Срібний браслет із золотими деталями."],
-    ["Solid Gold Petite Micropave", 168, 3.9, "Тонка каблучка з камінцями."],
-    ["White Gold Plated Princess", 9.99, 3, "Каблучка з покриттям із білого золота."],
-    ["Pierced Owl Rose Gold Plated Stainless Steel Double", 10.99, 1.9, "Сережки з покриттям із рожевого золота."]
-  ];
-  return products.map(([title, price, rate, description], index) => ({
-    id: index + 1, title, price, description, rating: { rate },
-    category: index < 4 ? "men's clothing" : "jewelery",
-    image: `assets/images/${index + 1}.jpg`
-  }));
-}
 
 async function initShop() {
   const loader = document.getElementById("loader");
@@ -39,8 +21,7 @@ async function initShop() {
   try {
     globalStoreProducts = await fetchProducts();
   } catch (error) {
-    console.warn("Завантажено резервні товари.", error.message);
-    globalStoreProducts = getLocalProducts();
+    console.error("Помилка завантаження товарів:", error.message);
   }
   loader.classList.add("hidden");
   renderProducts(globalStoreProducts);
@@ -71,10 +52,6 @@ function renderProducts(products) {
     `;
     const image = card.querySelector("img");
     image.alt = product.title;
-    image.onerror = () => {
-      image.onerror = null;
-      image.src = `assets/images/${product.id}.jpg`;
-    };
     image.src = product.image;
     card.querySelector("h3").textContent = product.title;
     card.querySelector(".category").textContent = "Категорія: " + product.category;
